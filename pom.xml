@@ -34,6 +34,12 @@
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
 
+		<!-- Spring Boot Actuator (health, liveness and readiness probes) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+
 		<!-- Spring Data Reactive MongoDB -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
