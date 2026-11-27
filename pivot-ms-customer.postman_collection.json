@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
-    "name": "Pivot Banking - ms-customer",
-    "description": "Postman Collection for testing pivot-ms-customer (CRUD + Strategy Validations + Reactive Streams).",
+    "name": "Pivot Banking - ms-customer (Phase III)",
+    "description": "Postman Collection for pivot-ms-customer (Phase III): CRUD, strategy validations, soft delete + reactivation, document blind lookup and Redis Cache-Aside. Run ms-customer before ms-account/ms-credit/ms-transaction so they can validate the customer.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -235,6 +235,97 @@
           ]
         }
       }
+    },
+    {
+      "name": "10. Get Customer after Soft Delete (status INACTIVE)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/{{customerId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Soft delete leaves the customer INACTIVE\", function () {",
+              "    pm.expect(pm.response.json().status).to.eql(\"INACTIVE\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Reactivate Customer (PATCH /customers/{id}/reactivate - 200 OK)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/{{customerId}}/reactivate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "{{customerId}}",
+            "reactivate"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Customer is ACTIVE again\", function () {",
+              "    pm.expect(pm.response.json().status).to.eql(\"ACTIVE\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. [Error 404] Get Customer by Unknown ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/customers/64b000000000000000000000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "customers",
+            "64b000000000000000000000"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404 Not Found\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
     }
   ],
   "variable": [
@@ -246,12 +337,14 @@
     {
       "key": "customerId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Se completa al ejecutar el request 1. También lo usan ms-account, ms-credit y ms-transaction."
     },
     {
       "key": "businessCustomerId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Se completa al ejecutar el request 2."
     },
     {
       "key": "personalDocNumber",
